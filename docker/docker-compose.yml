@@ -1,0 +1,44 @@
+﻿services:
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - soa-network
+
+  student-service:
+    build: ../services/student-service
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/studentdb
+    depends_on:
+      - mongodb
+    networks:
+      - soa-network
+
+  grade-service:
+    build: ../services/grade-service
+    ports:
+      - "8000:8000"
+    networks:
+      - soa-network
+
+  course-service:
+    image: httpd:alpine
+    container_name: course-service-soap
+    ports:
+      - "8083:80"
+    volumes:
+      - ./soap-content:/usr/local/apache2/htdocs
+    networks:
+      - soa-network
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

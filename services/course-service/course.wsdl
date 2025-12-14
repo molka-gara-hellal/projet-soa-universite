@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions 
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://universite.com/course"
+    targetNamespace="http://universite.com/course">
+    
+    <wsdl:types>
+        <xs:schema 
+            xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            targetNamespace="http://universite.com/course">
+            
+            <xs:element name="getCourseRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="courseId" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            
+            <xs:element name="getCourseResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="course" type="tns:Course"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            
+            <xs:complexType name="Course">
+                <xs:sequence>
+                    <xs:element name="id" type="xs:string"/>
+                    <xs:element name="title" type="xs:string"/>
+                    <xs:element name="description" type="xs:string"/>
+                    <xs:element name="credits" type="xs:int"/>
+                </xs:sequence>
+            </xs:complexType>
+        </xs:schema>
+    </wsdl:types>
+    
+    <wsdl:message name="getCourseInput">
+        <wsdl:part name="parameters" element="tns:getCourseRequest"/>
+    </wsdl:message>
+    
+    <wsdl:message name="getCourseOutput">
+        <wsdl:part name="parameters" element="tns:getCourseResponse"/>
+    </wsdl:message>
+    
+    <wsdl:portType name="CourseService">
+        <wsdl:operation name="getCourse">
+            <wsdl:input message="tns:getCourseInput"/>
+            <wsdl:output message="tns:getCourseOutput"/>
+        </wsdl:operation>
+    </wsdl:portType>
+    
+    <wsdl:binding name="CourseServiceSOAP" type="tns:CourseService">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="getCourse">
+            <soap:operation soapAction=""/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+    
+    <wsdl:service name="CourseService">
+        <wsdl:port name="CourseServicePort" binding="tns:CourseServiceSOAP">
+            <soap:address location="http://localhost:8083/courseService"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>

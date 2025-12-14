@@ -1,0 +1,19 @@
+﻿FROM openjdk:17-jdk-slim
+
+WORKDIR /app
+
+# Copie des fichiers source
+COPY pom.xml .
+COPY src ./src
+
+# Installation de Maven et compilation
+RUN apt-get update && apt-get install -y maven
+RUN mvn clean compile assembly:single
+
+# Copie du JAR généré
+COPY target/*.jar app.jar
+
+EXPOSE 8083
+
+# Commande simple pour exécuter
+CMD ["java", "-jar", "app.jar"]
