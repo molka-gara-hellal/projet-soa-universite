@@ -1,0 +1,88 @@
+﻿services:
+  mongodb:
+    image: mongo:6
+    container_name: soa-mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - soa-network
+    volumes:
+      - mongodb_data:/data/db
+
+  auth-service:
+    build: ../services/auth-service
+    container_name: soa-auth-service
+    ports:
+      - "8081:8085"
+    networks:
+      - soa-network
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=soa_university_secret_key_2024
+    depends_on:
+      - mongodb
+
+  student-service:
+    build: ../services/student-service
+    container_name: soa-student-service
+    ports:
+      - "3001:3001"
+    networks:
+      - soa-network
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/soa_university
+    depends_on:
+      - mongodb
+
+  grade-service:
+    build: ../services/grade-service
+    container_name: soa-grade-service
+    ports:
+      - "8000:8000"
+    networks:
+      - soa-network
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - mongodb
+
+  course-service:
+    build: ../services/course-service
+    container_name: soa-course-service
+    ports:
+      - "8083:8083"
+    networks:
+      - soa-network
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  billing-service:
+    build: ../services/billing-service/BillingService
+    container_name: soa-billing-service
+    ports:
+      - "8082:8082"
+    networks:
+      - soa-network
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://*:8082
+
+  api-gateway:
+    build: ../services/api-gateway
+    container_name: soa-api-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - soa-network
+    depends_on:
+      - auth-service
+      - student-service
+    environment:
+      - NODE_ENV=production
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

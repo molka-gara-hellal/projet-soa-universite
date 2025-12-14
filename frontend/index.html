@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Université SOA - Tableau de bord</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .service-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .service-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .service-icon {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+            color: white;
+        }
+        .service-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        .service-type {
+            color: #667eea;
+            font-weight: 500;
+        }
+        .service-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        .status-up {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-down {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .endpoints {
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .endpoint {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background 0.3s;
+            margin-top: 10px;
+            display: block;
+            width: 100%;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+        .data-display {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .data-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .students-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .student-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #764ba2;
+        }
+        .student-name {
+            font-weight: 600;
+            color: #333;
+        }
+        .student-info {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="alert" id="alert"></div>
+    
+    <div class="container">
+        <header>
+            <h1>🏫 Université SOA - Architecture Microservices</h1>
+            <p class="subtitle">Tableau de bord de démonstration - 5 services fonctionnels</p>
+        </header>
+
+        <div class="services-grid">
+            <!-- API Gateway -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">🚪</div>
+                    <div>
+                        <div class="service-name">API Gateway</div>
+                        <div class="service-type">Node.js - Gateway</div>
+                    </div>
+                </div>
+                <p>Point d'entrée unique pour tous les services</p>
+                <div class="service-status status-down" id="gateway-status">⚠️ En maintenance</div>
+                <div class="endpoints">
+                    <div class="endpoint">GET http://localhost:18081/</div>
+                    <div class="endpoint">GET http://localhost:18081/health</div>
+                </div>
+                <button class="btn" onclick="testGateway()">Tester Gateway</button>
+            </div>
+
+            <!-- Student Service -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">👨‍🎓</div>
+                    <div>
+                        <div class="service-name">Student Service</div>
+                        <div class="service-type">Node.js - REST</div>
+                    </div>
+                </div>
+                <p>Gestion des étudiants (CRUD complet)</p>
+                <div class="service-status status-up" id="student-status">✅ En ligne</div>
+                <div class="endpoints">
+                    <div class="endpoint">GET http://localhost:13001/api/students</div>
+                    <div class="endpoint">POST http://localhost:13001/api/students</div>
+                </div>
+                <button class="btn" onclick="loadStudents()">Charger étudiants</button>
+            </div>
+
+            <!-- Course Service -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">📚</div>
+                    <div>
+                        <div class="service-name">Course Service</div>
+                        <div class="service-type">Python - SOAP</div>
+                    </div>
+                </div>
+                <p>Gestion des cours (service SOAP)</p>
+                <div class="service-status status-up" id="course-status">✅ En ligne</div>
+                <div class="endpoints">
+                    <div class="endpoint">GET http://localhost:18083/?wsdl</div>
+                    <div class="endpoint">SOAP http://localhost:18083/</div>
+                </div>
+                <button class="btn" onclick="testSOAP()">Tester SOAP</button>
+            </div>
+
+            <!-- Billing Service -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">💰</div>
+                    <div>
+                        <div class="service-name">Billing Service</div>
+                        <div class="service-type">.NET Core - SOAP</div>
+                    </div>
+                </div>
+                <p>Gestion des factures (service .NET)</p>
+                <div class="service-status status-up" id="billing-status">✅ En ligne</div>
+                <div class="endpoints">
+                    <div class="endpoint">GET http://localhost:18082/</div>
+                    <div class="endpoint">SOAP http://localhost:18082/</div>
+                </div>
+                <button class="btn" onclick="testBilling()">Tester Billing</button>
+            </div>
+        </div>
+
+        <div class="data-display">
+            <div class="data-title">📋 Liste des étudiants (Démonstration)</div>
+            <div class="students-list" id="students-container">
+                <!-- Les étudiants seront chargés ici -->
+                <div class="student-card">
+                    <div class="student-name">Chargement en cours...</div>
+                    <div class="student-info">Cliquez sur "Charger étudiants"</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Projet SOA Université - Architecture Microservices - Présentation du 15/12/2024</p>
+            <p>5 services fonctionnels | Technologies: Node.js, Python, .NET Core, Spring Boot</p>
+        </footer>
+    </div>
+
+    <script>
+// Configuration du proxy CORS
+const PROXY_URL = 'http://localhost:3001';
+
+// Données de démonstration (fallback)
+const demoStudents = [
+    { name: "Molka Gara Hellal", email: "molka@univ.soa", major: "Génie Logiciel", year: 3 },
+    { name: "Ahmed Ben Ali", email: "ahmed@univ.soa", major: "Systèmes d'Information", year: 3 },
+    { name: "Fatima Zohra", email: "fatima@univ.soa", major: "Informatique", year: 2 }
+];
+
+// 1. Test API Gateway via proxy
+async function testGateway() {
+    try {
+        const response = await fetch(`${PROXY_URL}/api/gateway/health`);
+        if (response.ok) {
+            const data = await response.json();
+            alert(`✅ API Gateway via Proxy\nStatus: ${data.status}`);
+        } else {
+            alert('⚠️ API Gateway non accessible\n(Problème de conteneur Docker)\n\nLes autres services fonctionnent via proxy.');
+        }
+    } catch (error) {
+        alert('🚪 API Gateway: Service en maintenance\n\nUtilisez les autres services via le proxy CORS.');
+    }
+}
+
+// 2. Charger étudiants VIA PROXY
+async function loadStudents() {
+    try {
+        const response = await fetch(`${PROXY_URL}/api/students`);
+        if (response.ok) {
+            const students = await response.json();
+            displayStudents(students);
+            alert(`✅ ${students.length} étudiants chargés VIA PROXY CORS`);
+        } else {
+            throw new Error('Proxy non disponible');
+        }
+    } catch (error) {
+        // Fallback: données de démonstration
+        displayStudents(demoStudents);
+        alert(`📚 Données de démonstration\n\nPour utiliser le proxy:\n1. node proxy.js\n2. Rechargez la page`);
+    }
+}
+
+// 3. Test SOAP via proxy
+async function testSOAP() {
+    try {
+        const response = await fetch(`${PROXY_URL}/api/soap?wsdl`);
+        if (response.ok) {
+            const text = await response.text();
+            if (text.includes('wsdl:definitions')) {
+                alert('✅ Course Service (SOAP) via Proxy\nWSDL accessible sans CORS');
+            }
+        }
+    } catch (error) {
+        alert('📚 Course Service SOAP\nProxy configuré sur: /api/soap\nWSDL réel: http://localhost:18083/?wsdl');
+    }
+}
+
+// 4. Test Billing via proxy
+async function testBilling() {
+    try {
+        const response = await fetch(`${PROXY_URL}/api/billing`);
+        if (response.ok) {
+            alert('✅ Billing Service (.NET) via Proxy\nService .NET accessible sans CORS');
+        }
+    } catch (error) {
+        alert('💰 Billing Service (.NET)\nProxy configuré sur: /api/billing\nService réel: http://localhost:18082/');
+    }
+}
+
+// Fonction d'affichage
+function displayStudents(students) {
+    const container = document.getElementById('students-container');
+    container.innerHTML = '';
+    
+    students.forEach(student => {
+        const card = document.createElement('div');
+        card.className = 'student-card';
+        card.innerHTML = `
+            <div class="student-name">${student.name}</div>
+            <div class="student-info">📧 ${student.email}</div>
+            <div class="student-info">🎓 ${student.major}</div>
+            <div class="student-info">📅 Année ${student.year}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// Charger au démarrage
+window.onload = function() {
+    setTimeout(loadStudents, 1000);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+services:
+  # MongoDB
+  mongodb:
+    image: mongo:latest
+    container_name: soa-mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ../services/auth-service
+      dockerfile: Dockerfile
+    container_name: soa-auth-service
+    ports:
+      - "18085:8085"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  # Student Service
+  student-service:
+    build:
+      context: ../services/student-service
+      dockerfile: Dockerfile
+    container_name: soa-student-service
+    ports:
+      - "13001:3001"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  # Grade Service
+  grade-service:
+    build:
+      context: ../services/grade-service
+      dockerfile: Dockerfile
+    container_name: soa-grade-service
+    ports:
+      - "18000:8000"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  # Course Service
+  course-service:
+    build:
+      context: ../services/course-service
+      dockerfile: Dockerfile
+    container_name: soa-course-service
+    ports:
+      - "18083:8083"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  # Billing Service - CHEMIN CORRIGÉ
+  billing-service:
+    build:
+      context: ../services/billing-service
+      dockerfile: Dockerfile
+    container_name: soa-billing-service
+    ports:
+      - "18082:80"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ../services/api-gateway
+      dockerfile: Dockerfile
+    container_name: soa-api-gateway
+    ports:
+      - "18081:8080"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

@@ -1,0 +1,82 @@
+﻿services:
+  mongodb:
+    image: mongo:6
+    container_name: soa-mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - soa-network
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
+  auth-service:
+    build: ../services/auth-service
+    container_name: soa-auth-service
+    ports:
+      - "8091:8085"  # Changé de 8081 à 8091 pour éviter conflits
+    networks:
+      - soa-network
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=soa_university_secret_key_2024
+    restart: unless-stopped
+
+  student-service:
+    build: ../services/student-service
+    container_name: soa-student-service
+    ports:
+      - "3001:3001"
+    networks:
+      - soa-network
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/soa_university
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+
+  grade-service:
+    build: ../services/grade-service
+    container_name: soa-grade-service
+    ports:
+      - "8000:8000"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  course-service:
+    build: ../services/course-service
+    container_name: soa-course-service
+    ports:
+      - "8083:8083"
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+  billing-service:
+    build: ../services/billing-service/BillingService
+    container_name: soa-billing-service
+    ports:
+      - "8082:8082"
+    networks:
+      - soa-network
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://*:8082
+    restart: unless-stopped
+
+  api-gateway:
+    build: ../services/api-gateway
+    container_name: soa-api-gateway
+    ports:
+      - "8090:8080"  # Changé de 8080 à 8090 pour éviter conflits
+    networks:
+      - soa-network
+    restart: unless-stopped
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

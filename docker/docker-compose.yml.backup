@@ -1,0 +1,108 @@
+version: '3.8'
+services:
+  api-gateway:
+    image: docker-api-gateway
+    build: ../services/api-gateway
+    ports:
+      - "18081:8080"
+    networks:
+      - soa-network
+    depends_on:
+      - student-service
+      - auth-service
+      - course-service
+      - grade-service
+      - billing-service
+
+  auth-service:
+    image: docker-auth-service
+    build: ../services/auth-service
+    ports:
+      - "18085:8085"
+    networks:
+      - soa-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - JWT_SECRET=mySuperSecretKeyForJWT12345
+      - DB_URL=jdbc:mysql://mysql-db:3306/auth_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=password
+    depends_on:
+      - mysql-db
+
+  student-service:
+    image: docker-student-service
+    build: ../services/student-service
+    ports:
+      - "13001:3001"
+    networks:
+      - soa-network
+    environment:
+      - DB_HOST=mysql-db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      - DB_NAME=student_db
+    depends_on:
+      - mysql-db
+
+  course-service:
+    build: ../services/course-service
+    ports:
+      - "18083:5000"
+    networks:
+      - soa-network
+
+  grade-service:
+    image: docker-grade-service
+    build: ../services/grade-service
+    ports:
+      - "18000:8000"
+    networks:
+      - soa-network
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres-db:5432/grade_db
+    depends_on:
+      - postgres-db
+
+  billing-service:
+    image: docker-billing-service
+    build: ../services/billing-service
+    ports:
+      - "18082:8080"
+    networks:
+      - soa-network
+
+  mysql-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    networks:
+      - soa-network
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  postgres-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: grade_db
+    ports:
+      - "5432:5432"
+    networks:
+      - soa-network
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  postgres-data:
