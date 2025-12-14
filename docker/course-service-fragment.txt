@@ -1,7 +1,0 @@
-﻿  course-service:
-    build: ../services/course-service
-    ports:
-      - "8083:8083"
-    networks:
-      - soa-network
-    restart: unless-stopped

@@ -1,40 +1,86 @@
 ﻿# Docker
-*.log
-docker/soap-content/
-
-# Node.js
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-
-# Java
-target/
-*.class
-*.jar
-*.war
-*.ear
-*.zip
-*.tar.gz
+**/node_modules/
+**/.env
+**/.dockerignore
+docker/.env
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
-# Système
+# Build
+**/target/
+**/build/
+**/dist/
+**/*.jar
+**/*.war
+**/*.class
+
+# OS
 .DS_Store
 Thumbs.db
 
-# Docker compose
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
 .env
+.env.test
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+
+# next.js build output
+.next
+
+# nuxt.js build output
+.nuxt
+
+# vuepress build output
+.vuepress/dist
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# VS Code
+.vscode/
